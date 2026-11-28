@@ -119,7 +119,13 @@ for who in ours ref; do
   ( cat rec.mp4 | "$BIN" -hide_banner -loglevel error -re -f mp4 -i pipe:0 -t 20 -map 0 -c copy -f flv "rtmp://127.0.0.1:19350/live/$who" ) &
   PUSH=$!
   sleep 3
-  "$REF" -hide_banner -loglevel error -y -rw_timeout 10000000 -i "rtmp://127.0.0.1:19350/live/$who" -t 12 -map 0 -c copy "pulled_$who.mp4" 2>/dev/null
+  # A slow machine can take longer than 3 s to start publishing; until then the server has no
+  # such stream and the pull ends at once. So retry (the push lasts 20 s, the pull 12).
+  for try in 1 2 3 4 5; do
+    "$REF" -hide_banner -loglevel error -y -rw_timeout 10000000 -i "rtmp://127.0.0.1:19350/live/$who" -t 12 -map 0 -c copy "pulled_$who.mp4" 2>/dev/null
+    [ -s "pulled_$who.mp4" ] && break
+    sleep 1
+  done
   wait $PUSH
 done
 # The test server rewraps some video packets (it adds stream settings to keyframes), so packets
