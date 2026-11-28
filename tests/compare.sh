@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Flock Media Engine vs a reference FFmpeg, on exactly the jobs Flock Studio gives it.
+# flock-ffmpeg vs a reference FFmpeg, on exactly the jobs Flock Studio gives it.
 # Every check must come out "same or better" for the engine to ship.
 #
-#   tests/compare.sh <flock-media> <reference-ffmpeg> <mediamtx>
+#   tests/compare.sh <flock-ffmpeg> <reference-ffmpeg> <mediamtx>
 #
 # The reference FFmpeg (a full official build) also makes the test videos and reads results,
 # since the engine has no encoders or decoders. MediaMTX stands in for YouTube / Facebook.

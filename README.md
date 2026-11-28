@@ -1,10 +1,10 @@
-<p align="center"><img src="branding/flock-media.png" width="96" alt="Flock"></p>
+<p align="center"><img src="branding/flock-ffmpeg.png" width="96" alt="Flock"></p>
 
-# Flock Media Engine
+# flock-ffmpeg
 
-The media engine inside **Flock Studio**, Flock's live production app for churches. It is
-[FFmpeg](https://ffmpeg.org), built with only the parts Flock Studio uses, by
-[Flock Systems Limited](https://flocks.cc).
+[FFmpeg](https://ffmpeg.org), built with only the parts **Flock Studio** uses (Flock's live
+production app for churches), by [Flock Systems Limited](https://flocks.cc). It only copies and
+repackages video; it never makes or encodes a picture (that's the Flock Production Engine's job).
 
 Flock Studio uses it for two jobs, neither of which re-encodes anything:
 
@@ -24,9 +24,9 @@ Everything else (every encoder and decoder, devices, filters, x264, OpenSSL) is 
 
 | Platform | File |
 |---|---|
-| macOS, Apple silicon | `flock-media` |
-| macOS, Intel | `flock-media` |
-| Windows, 64-bit | `flock-media.exe` |
+| macOS, Apple silicon | `flock-ffmpeg` |
+| macOS, Intel | `flock-ffmpeg` |
+| Windows, 64-bit | `flock-ffmpeg.exe` |
 
 Each release lists the FFmpeg version it is built on, the exact build settings and a SHA-256
 checksum per file. Flock Studio pins those checksums, so a file that doesn't match is never used.

@@ -1,4 +1,4 @@
-Flock Media Engine
+flock-ffmpeg
 Copyright (c) Flock Systems Limited (build scripts and tests)
 
 This software is FFmpeg (https://ffmpeg.org), built from the unmodified official source except

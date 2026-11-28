@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Flock Media Engine: FFmpeg, built with only what Flock Studio uses.
+# flock-ffmpeg: FFmpeg, built with only what Flock Studio uses.
 #
 # Flock Studio uses it for two jobs, both without re-encoding anything:
 #   1. finishing recordings into a normal MP4 (index at the front)   -c copy -movflags +faststart
@@ -17,7 +17,7 @@
 #
 # macOS targets build on a Mac (Xcode command line tools). windows-x64 cross-compiles with
 # mingw-w64 (Linux: apt install mingw-w64; macOS: brew install mingw-w64).
-# Output: dist/<target>/flock-media[.exe], BUILDINFO.txt, LICENSE.txt
+# Output: dist/<target>/flock-ffmpeg[.exe], BUILDINFO.txt, LICENSE.txt
 set -euo pipefail
 
 FFMPEG_VERSION="9.0.2"
@@ -48,16 +48,16 @@ tar xf "$TARBALL" -C "$WORK" --strip-components 1
 cd "$WORK"
 
 # 2. Flock's changes to the source (the only ones; LGPL asks that they're public, and they are):
-#    Windows file properties and icon for flock-media.exe.
+#    Windows file properties and icon for flock-ffmpeg.exe.
 if [ "$TARGET" = "windows-x64" ]; then
   # The resource compiler looks for the icon from where the build runs, so it's in both places.
-  cp "$ROOT/branding/flock-media.ico" fftools/flock-media.ico
-  cp "$ROOT/branding/flock-media.ico" flock-media.ico
+  cp "$ROOT/branding/flock-ffmpeg.ico" fftools/flock-ffmpeg.ico
+  cp "$ROOT/branding/flock-ffmpeg.ico" flock-ffmpeg.ico
   IFS=. read -r MA MI PA <<< "$ENGINE_VERSION"
   cat >> fftools/fftoolsres.rc <<RC
 
-// Flock Media Engine branding (added by Flock's build script)
-1 ICON "flock-media.ico"
+// flock-ffmpeg branding (added by Flock's build script)
+1 ICON "flock-ffmpeg.ico"
 1 VERSIONINFO
 FILEVERSION $MA,$MI,$PA,0
 PRODUCTVERSION $MA,$MI,$PA,0
@@ -67,12 +67,12 @@ BEGIN
     BLOCK "040904B0"
     BEGIN
       VALUE "CompanyName", "Flock Systems Limited"
-      VALUE "FileDescription", "Flock Media Engine (built on FFmpeg $FFMPEG_VERSION)"
+      VALUE "FileDescription", "FFmpeg $FFMPEG_VERSION, built for Flock Studio"
       VALUE "FileVersion", "$ENGINE_VERSION"
-      VALUE "InternalName", "flock-media"
+      VALUE "InternalName", "flock-ffmpeg"
       VALUE "LegalCopyright", "FFmpeg is licensed under the LGPL 2.1 or later. Flock build script: Flock Systems Limited."
-      VALUE "OriginalFilename", "flock-media.exe"
-      VALUE "ProductName", "Flock Media Engine"
+      VALUE "OriginalFilename", "flock-ffmpeg.exe"
+      VALUE "ProductName", "Flock Studio"
       VALUE "ProductVersion", "$ENGINE_VERSION"
     END
   END
@@ -101,10 +101,10 @@ case "$TARGET" in
     MAC_FLAGS="-arch $ARCH -mmacosx-version-min=12.0"
     FLAGS+=(--enable-pthreads --cc=clang --arch="$ARCH" --extra-cflags="$MAC_FLAGS" --extra-ldflags="$MAC_FLAGS")
     [ "$(uname -m)" = "$ARCH" ] || [ "$(uname -m)/$ARCH" = "arm64/arm64" ] || FLAGS+=(--enable-cross-compile --target-os=darwin)
-    EXE="flock-media" ;;
+    EXE="flock-ffmpeg" ;;
   windows-x64)
     FLAGS+=(--enable-w32threads --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- --enable-cross-compile --extra-ldflags=-static)
-    EXE="flock-media.exe" ;;
+    EXE="flock-ffmpeg.exe" ;;
   *) echo "unknown target $TARGET" >&2; exit 1 ;;
 esac
 
@@ -126,12 +126,12 @@ make -j"$JOBS" "ffmpeg$SUFFIX" > make.log 2>&1 || fail make.log build
 #    needs to run; the app's real signature replaces it once Flock has an Apple developer account).
 cp "ffmpeg$SUFFIX" "$OUT/$EXE"
 case "$TARGET" in
-  macos-*) strip "$OUT/$EXE"; codesign --force -s - -i cc.flocks.media "$OUT/$EXE" ;;
+  macos-*) strip "$OUT/$EXE"; codesign --force -s - -i cc.flocks.ffmpeg "$OUT/$EXE" ;;
   windows-x64) x86_64-w64-mingw32-strip "$OUT/$EXE" ;;
 esac
 cp COPYING.LGPLv2.1 "$OUT/LICENSE.txt"
 {
-  echo "Flock Media Engine $ENGINE_VERSION ($TARGET)"
+  echo "flock-ffmpeg $ENGINE_VERSION ($TARGET)"
   echo "Built on FFmpeg $FFMPEG_VERSION, https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VERSION.tar.xz"
   echo "Source SHA-256: $FFMPEG_SHA256"
   echo "Built: $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(uname -sm)"

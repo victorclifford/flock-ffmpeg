@@ -1,4 +1,4 @@
-# Flock Media Engine: build on each platform, test against a full official FFmpeg there, and
+# flock-ffmpeg: build on each platform, test against a full official FFmpeg there, and
 # (for a version tag like v1.0.0) publish a release with checksums.
 #
 # Safety: no secrets are used anywhere. Only GitHub's own actions, pinned to exact commits.
@@ -43,7 +43,7 @@ jobs:
           ARCH=$([ "$(uname -m)" = arm64 ] && echo arm64 || echo amd64)
           curl -sSfL "https://github.com/bluenviron/mediamtx/releases/download/$MEDIAMTX/mediamtx_${MEDIAMTX}_darwin_${ARCH}.tar.gz" | tar xz mediamtx
       - name: Compare with official FFmpeg
-        run: tests/compare.sh dist/${{ matrix.target }}/flock-media "$(command -v ffmpeg)" ./mediamtx
+        run: tests/compare.sh dist/${{ matrix.target }}/flock-ffmpeg "$(command -v ffmpeg)" ./mediamtx
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}
@@ -82,7 +82,7 @@ jobs:
           curl -sSfL "https://github.com/bluenviron/mediamtx/releases/download/$MEDIAMTX/mediamtx_${MEDIAMTX}_windows_amd64.zip" -o mtx.zip
           unzip -o mtx.zip mediamtx.exe
       - name: Compare with official FFmpeg
-        run: tests/compare.sh dist/windows-x64/flock-media.exe "$(command -v ffmpeg)" ./mediamtx.exe
+        run: tests/compare.sh dist/windows-x64/flock-ffmpeg.exe "$(command -v ffmpeg)" ./mediamtx.exe
 
   release:
     name: Release
@@ -104,12 +104,12 @@ jobs:
           mkdir out
           for t in macos-arm64 macos-x64 windows-x64; do
             cp NOTICE.txt "dist/$t/"
-            (cd "dist/$t" && chmod +x flock-media* && zip -q -r "../../out/flock-media-engine-$VERSION-$t.zip" .)
+            (cd "dist/$t" && chmod +x flock-ffmpeg* && zip -q -r "../../out/flock-ffmpeg-$VERSION-$t.zip" .)
           done
           (cd out && sha256sum *.zip > SHA256SUMS.txt)
           for t in macos-arm64 macos-x64 windows-x64; do echo "$t: $(grep '^SHA-256' dist/$t/BUILDINFO.txt)"; done > binaries.txt
           {
-            echo "Flock Media Engine $VERSION, built on FFmpeg $FFMPEG."
+            echo "flock-ffmpeg $VERSION, built on FFmpeg $FFMPEG."
             echo
             echo "Each zip holds the engine, its build details (BUILDINFO.txt), LICENSE.txt and NOTICE.txt."
             echo "Built and tested against a full official FFmpeg on each platform by this workflow."
@@ -121,4 +121,4 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --title "Flock Media Engine ${GITHUB_REF_NAME#v} (FFmpeg $FFMPEG)" --notes-file notes.md --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "flock-ffmpeg ${GITHUB_REF_NAME#v} (FFmpeg $FFMPEG)" --notes-file notes.md --verify-tag
